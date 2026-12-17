@@ -78,13 +78,42 @@ export function severityRank(s?: string): number {
   }
 }
 
-export async function copyToClipboard(text: string): Promise<boolean> {
+function legacyCopyToClipboard(text: string): boolean {
+  if (typeof document === "undefined" || !document.body) return false;
+  const previousFocus =
+    document.activeElement &&
+    typeof (document.activeElement as HTMLElement).focus === "function"
+      ? (document.activeElement as HTMLElement)
+      : null;
+  const textarea = document.createElement("textarea");
+  textarea.value = text;
+  textarea.setAttribute("readonly", "");
+  textarea.style.cssText =
+    "position:fixed;top:0;left:0;width:1px;height:1px;padding:0;border:0;opacity:0;pointer-events:none;";
+  document.body.append(textarea);
+  textarea.select();
+  textarea.setSelectionRange(0, text.length);
   try {
-    await navigator.clipboard.writeText(text);
-    return true;
+    return document.execCommand("copy");
   } catch {
     return false;
+  } finally {
+    textarea.remove();
+    previousFocus?.focus({ preventScroll: true });
   }
+}
+
+export async function copyToClipboard(text: string): Promise<boolean> {
+  if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fall through to execCommand when the async Clipboard API is blocked
+      // (e.g., permission denied or non-secure HTTP origin).
+    }
+  }
+  return legacyCopyToClipboard(text);
 }
 
 /** Shared Radix DropdownMenu content class (popover panel). */

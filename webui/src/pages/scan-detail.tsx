@@ -233,7 +233,7 @@ export default function ScanDetailPage() {
             <h1 className="font-mono text-xl sm:text-2xl font-semibold tracking-tight text-foreground truncate min-w-0">
               {scan.target}
             </h1>
-            <CopyButton value={scan.target} />
+            <CopyButton value={scan.target} ariaLabel="Copy target" />
           </div>
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
             <span className="mono truncate max-w-full">{scan.id}</span>
